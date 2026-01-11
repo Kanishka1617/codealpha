@@ -1,0 +1,126 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+import java.util.InputMismatchException;
+import java.io.*;
+
+class Student {
+    String name;
+    int marks;
+
+    Student(String name, int marks) {
+        this.name = name;
+        this.marks = marks;
+    }
+
+    @Override
+    public String toString() {
+        return name + "," + marks;
+    }
+}
+
+// Renamed to 'Main' for compatibility with online compilers
+public class Main {
+    private static final String FILE_NAME = "students.txt";
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        ArrayList<Student> students = loadData();
+
+        int choice = 0;
+
+        do {
+            System.out.println("\n--- Student Grade Tracker ---");
+            System.out.println("1. Add Student");
+            System.out.println("2. Display Summary");
+            System.out.println("3. Exit");
+            System.out.print("Enter your choice: ");
+            
+            try {
+                if(sc.hasNextInt()) {
+                    choice = sc.nextInt();
+                    sc.nextLine(); 
+
+                    switch (choice) {
+                        case 1:
+                            System.out.print("Enter student name: ");
+                            String name = sc.nextLine();
+                            System.out.print("Enter marks: ");
+                            int marks = sc.nextInt();
+                            students.add(new Student(name, marks));
+                            saveData(students);
+                            System.out.println("Student added and saved!");
+                            break;
+                        case 2:
+                            if (students.isEmpty()) {
+                                System.out.println("No student data available.");
+                            } else {
+                                displaySummary(students);
+                            }
+                            break;
+                        case 3:
+                            System.out.println("Exiting program...");
+                            break;
+                        default:
+                            System.out.println("Invalid choice!");
+                    }
+                } else {
+                    System.out.println("Error: Please enter a valid number.");
+                    sc.next(); // Clear invalid input
+                }
+            } catch (Exception e) {
+                System.out.println("An error occurred: " + e.getMessage());
+                if(sc.hasNextLine()) sc.nextLine();
+            }
+        } while (choice != 3);
+        sc.close();
+    }
+
+    public static void saveData(ArrayList<Student> students) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME))) {
+            for (Student s : students) {
+                writer.println(s.toString());
+            }
+        } catch (IOException e) {
+            // Note: Some online compilers don't allow file writing. 
+            // If you get a 'Permission Denied' error, you can ignore the saving feature.
+        }
+    }
+
+    public static ArrayList<Student> loadData() {
+        ArrayList<Student> students = new ArrayList<>();
+        File file = new File(FILE_NAME);
+        if (!file.exists()) return students;
+
+        try (Scanner fileScanner = new Scanner(file)) {
+            while (fileScanner.hasNextLine()) {
+                String line = fileScanner.nextLine();
+                String[] parts = line.split(",");
+                if (parts.length == 2) {
+                    students.add(new Student(parts[0], Integer.parseInt(parts[1])));
+                }
+            }
+        } catch (Exception e) {
+            // Silently fail if file reading is restricted
+        }
+        return students;
+    }
+
+    public static void displaySummary(ArrayList<Student> students) {
+        int total = 0;
+        int highest = Integer.MIN_VALUE;
+        int lowest = Integer.MAX_VALUE;
+
+        System.out.println("\n--- Student Summary Report ---");
+        for (Student s : students) {
+            System.out.println("Name: " + s.name + " | Marks: " + s.marks);
+            total += s.marks;
+            highest = Math.max(highest, s.marks);
+            lowest = Math.min(lowest, s.marks);
+        }
+
+        double average = (double) total / students.size();
+        System.out.println("\nAverage Marks: " + average);
+        System.out.println("Highest Marks: " + highest);
+        System.out.println("Lowest Marks: " + lowest);
+    }
+}
